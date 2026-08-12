@@ -66,7 +66,15 @@ async function loginUserController(req, res) {
 
     const { email, password } = req.body
 
-    const user = await userModel.findOne({ email })
+    // 1. Basic validation add karein
+    if (!email || !password) {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
+
+    // 2. MAIN FIX: .select('+password') add karein taaki DB password return kare
+    const user = await userModel.findOne({ email }).select("+password")
 
     if (!user) {
         return res.status(400).json({
@@ -74,6 +82,7 @@ async function loginUserController(req, res) {
         })
     }
 
+    // Ab user.password undefined nahi aayega
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
